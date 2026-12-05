@@ -54,6 +54,8 @@ namespace GTerminal
         private Vector2 _listScroll;
         private Vector2 _logScroll;
         private bool _logFollow = true;
+        private int _logVersion;
+        private int _logScrolledVersion = -1;
 
         private readonly List<Command> _filtered = new List<Command>();
         private string _lastSearch;
@@ -388,7 +390,7 @@ namespace GTerminal
                 RebuildLog(false);
 
                 var oldRect = _rect;
-                _rect = GUI.Window(WindowId, _rect, DrawContents, L.T(" 图形终端 GTerminal v0.4.1"), _skin.window);
+                _rect = GUI.Window(WindowId, _rect, DrawContents, L.T(" 图形终端 GTerminal v0.4.2"), _skin.window);
                 if (_rect != oldRect)
                 {
                     _rect.width = Mathf.Max(640f, _rect.width);
@@ -621,12 +623,22 @@ namespace GTerminal
             }
             if (GUILayout.Button(L.T("清空"), _smallButton, GUILayout.Width(_fs * 3.2f))) ClearLog();
             if (GUILayout.Button(L.T("导出"), _smallButton, GUILayout.Width(_fs * 3.2f))) ExportLog();
-            if (GUILayout.Button(L.T("↓最新"), _smallButton, GUILayout.Width(_fs * 4f))) _logFollow = true;
+            if (GUILayout.Button(L.T("↓最新"), _smallButton, GUILayout.Width(_fs * 4f)))
+            {
+                _logFollow = true;
+                _logScrolledVersion = -1;   // 下一帧强制跟到底
+            }
             GUILayout.FlexibleSpace();
             if (!string.IsNullOrEmpty(_status) && Time.realtimeSinceStartup < _statusUntil)
                 GUILayout.Label(_status, _dimLabel);
             GUILayout.EndHorizontal();
-            if (_logFollow) _logScroll.y = float.MaxValue;
+            // 只在“有新内容”时自动滚到底：以前每帧强制到底，滚轮一动就被拉回去，看起来像滚轮失效
+            if (_logFollow && _logVersion != _logScrolledVersion)
+            {
+                _logScroll.y = float.MaxValue;
+                _logScrolledVersion = _logVersion;
+            }
+            if (_logFollow && Input.mouseScrollDelta.y > 0.01f) _logFollow = false;   // 往上滚 → 停止跟随
             _logScroll = GUILayout.BeginScrollView(_logScroll, false, true);
             GUILayout.Label(_logText, _logLabel);
             GUILayout.EndScrollView();
@@ -1044,6 +1056,7 @@ namespace GTerminal
                 }
             }
             _logText = sb.ToString();
+            _logVersion++;
 
             if (!string.IsNullOrEmpty(q) || _logErrorsOnly)
                 _logText += Environment.NewLine + L.T("（已过滤，显示 ") + shown + L.T(" 行）");

@@ -18,7 +18,7 @@ namespace GTerminal
     {
         public const string Guid = "casualtiesunknown.gterminal";
         public const string Name = "图形终端 GTerminal";
-        public const string Version = "0.4.1";
+        public const string Version = "0.4.2";
 
         internal static GTerminalPlugin Instance;
         internal static TerminalWindow Window;

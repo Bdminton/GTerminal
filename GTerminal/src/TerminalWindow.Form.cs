@@ -476,14 +476,29 @@ namespace GTerminal
                 SetStatus(L.T("窗口已恢复默认大小"));
             }
 
-            if (UpdateCheck.NewerAvailable)
+            GUILayout.Space(6f);
+            GUILayout.Label(L.T("版本"), _sectionLabel);
+            if (!UpdateCheck.Checked)
             {
-                GUILayout.Space(6f);
-                if (GUILayout.Button("有新版本 " + UpdateCheck.LatestTag + "（点击打开）", _devOn))
+                GUILayout.Label("当前 " + GTerminalPlugin.Version + " · 尚未检查更新", _dimLabel);
+            }
+            else if (UpdateCheck.NewerAvailable)
+            {
+                if (GUILayout.Button("当前 " + GTerminalPlugin.Version + " · 有新版本 "
+                    + UpdateCheck.LatestTag + "（点击打开）", _devOn))
                 {
                     try { Application.OpenURL(UpdateCheck.LatestUrl); }
                     catch (Exception e) { GTerminalPlugin.Log.LogWarning("打开链接失败: " + e.Message); }
                 }
+            }
+            else if (!string.IsNullOrEmpty(UpdateCheck.Error))
+            {
+                GUILayout.Label("当前 " + GTerminalPlugin.Version + " · 检查失败（" + UpdateCheck.Error + "）", _dimLabel);
+            }
+            else
+            {
+                GUILayout.Label("当前 " + GTerminalPlugin.Version + " · 已是最新（远端 "
+                    + (UpdateCheck.LatestTag ?? "-") + "）", _dimLabel);
             }
 
             GUILayout.Space(10f);

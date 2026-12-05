@@ -62,7 +62,7 @@ namespace GTerminal
         private static readonly Dictionary<string, string> Map = new Dictionary<string, string>
         {
             // 顶部 / 窗口
-            { " 图形终端 GTerminal v0.4.1", " GTerminal v0.4.1" },
+            { " 图形终端 GTerminal v0.4.2", " GTerminal v0.4.2" },
             { "执行", "Run" },
             { "原版", "Vanilla" },
             { "设置", "Settings" },

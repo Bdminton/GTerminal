@@ -1,0 +1,40 @@
+# 构建产物
+out/
+build/
+bin/
+obj/
+
+# 游戏本体与运行文件（绝不提交）
+BepInEx/
+CasualtiesUnknown_Data/
+MonoBleedingEdge/
+*.exe
+*.dll
+*.pdb
+*.zip
+doorstop_config.ini
+winhttp.dll
+steam_appid.txt
+changelog.txt
+UnityCrashHandler64.exe
+UnityPlayer.dll
+
+# 本地工作目录
+temp/
+prove/
+handoff/
+others/
+
+# 逆向工具与第三方二进制
+tools/ilspy/
+tools/asmdump/
+tools/decompile/
+tools/*.zip
+
+# 编辑器/系统
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+desktop.ini

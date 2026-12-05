@@ -8,6 +8,17 @@ searchable command list, bilingual descriptions, an argument form, history, favo
 
 ---
 
+## How To Install
+1.u need install BepInEx, the repositives of BepInEx/BepInEx is recommanded
+> https://github.com/BepInEx/BepInEx
+> 
+> GTerminal is test OK with BepInEx 5.4.23.6 & BepInEx 5.4.23.5
+2. download the GTerminal and install into `BepInEx\plugins`
+3. enjoy the game~
+4. Uninstall: delete `BepInEx\plugins\GTerminal\`. Nothing in the game itself is modified.
+
+---
+
 ## Features
 
 | Feature | Details |
@@ -37,13 +48,6 @@ Optional (auto-detected and tagged in the list):
 
 ---
 
-## Install
-
-1. Make sure `BepInEx\plugins\` exists in the game folder
-2. Drop `GTerminal.dll` into `BepInEx\plugins\GTerminal\`
-3. Launch the game
-
-Uninstall: delete `BepInEx\plugins\GTerminal\`. Nothing in the game itself is modified.
 
 ---
 

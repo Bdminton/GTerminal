@@ -8,14 +8,26 @@
 ---
 
 ## 如何安装
-1.首先你得有游戏本体
+1.首先你得有游戏本体 
+
 2.然后在Github上找到BepInEx的文档，下载合适自己电脑的版本
 （一般来讲都是下载带有"Win"/"Windows"/"x64"等字样的最新的版本）
+
+> 要是不放心的话就下载下面链接里面的 BepInEx 5.4.23.6 或 BepInEx 5.4.23.5
+> (这2个版本明确没有问题了)
+> https://github.com/BepInEx/BepInEx/releases
+
 3.把下载好的BepInEx放到你的游戏文件夹里面
-（比若说你的steam安装在D盘，那游戏目录一般就是D:\Program Files (x86)\Steam\steamapps\common\Casualties Unknown，就是和那个CasualtiesUnknown.exe在同一个文件夹下面）
+（比若说你的steam安装在D盘，那游戏目录一般就是`D:\Program Files (x86)\Steam\steamapps\common\Casualties Unknown`，就是和那个CasualtiesUnknown.exe在同一个文件夹下面）
+
 4.下载我的最新的GTerminal文件夹
-5.然后把里面的GTerminal文件夹放到 *\BepInEx\plugins 下面
-6.然后就安装好啦，享受游戏吧~
+
+5.然后把里面的GTerminal文件夹放到 `*\BepInEx\plugins` 下面
+
+6.然后就安装好啦，玩得开心~
+
+
+卸载：删掉 `BepInEx\plugins\GTerminal\` 整个文件夹即可，其他的就不用动了。
 
 ---
 
@@ -46,16 +58,6 @@
 
 - Casualties Together / CasualtiesMP 5.5.x
 - CUCoreLib 1.2
-
----
-
-## 安装
-
-1. 确认游戏目录里有 `BepInEx\plugins\`
-2. 把 `GTerminal.dll` 放到 `BepInEx\plugins\GTerminal\`
-3. 启动游戏
-
-卸载：删掉 `BepInEx\plugins\GTerminal\` 整个文件夹即可，不改游戏本体。
 
 ---
 

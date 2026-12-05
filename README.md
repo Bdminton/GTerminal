@@ -1,5 +1,5 @@
 # GTerminal — Casualties Unknown 图形化终端
-# 这个完全是 Vibe Coding 的产物！
+这个完全是 Vibe Coding 的产物！不喜欢 Vibe coding 的产物的请当作没看见
 
 把游戏本体的开发者控制台（`ConsoleScript`）做成一个**图形窗口**：命令列表、中文说明、参数表单、历史收藏。
 

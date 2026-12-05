@@ -480,12 +480,12 @@ namespace GTerminal
             GUILayout.Label(L.T("版本"), _sectionLabel);
             if (!UpdateCheck.Checked)
             {
-                GUILayout.Label("当前 " + GTerminalPlugin.Version + " · 尚未检查更新", _dimLabel);
+                GUILayout.Label(L.T("当前 ") + GTerminalPlugin.Version + L.T(" · 尚未检查更新"), _dimLabel);
             }
             else if (UpdateCheck.NewerAvailable)
             {
-                if (GUILayout.Button("当前 " + GTerminalPlugin.Version + " · 有新版本 "
-                    + UpdateCheck.LatestTag + "（点击打开）", _devOn))
+                if (GUILayout.Button(L.T("当前 ") + GTerminalPlugin.Version + L.T(" · 有新版本 ")
+                    + UpdateCheck.LatestTag + L.T("（点击打开）"), _devOn))
                 {
                     try { Application.OpenURL(UpdateCheck.LatestUrl); }
                     catch (Exception e) { GTerminalPlugin.Log.LogWarning("打开链接失败: " + e.Message); }
@@ -493,12 +493,12 @@ namespace GTerminal
             }
             else if (!string.IsNullOrEmpty(UpdateCheck.Error))
             {
-                GUILayout.Label("当前 " + GTerminalPlugin.Version + " · 检查失败（" + UpdateCheck.Error + "）", _dimLabel);
+                GUILayout.Label(L.T("当前 ") + GTerminalPlugin.Version + L.T(" · 检查失败（") + UpdateCheck.Error + L.T("）"), _dimLabel);
             }
             else
             {
-                GUILayout.Label("当前 " + GTerminalPlugin.Version + " · 已是最新（远端 "
-                    + (UpdateCheck.LatestTag ?? "-") + "）", _dimLabel);
+                GUILayout.Label(L.T("当前 ") + GTerminalPlugin.Version + L.T(" · 已是最新（远端 ")
+                    + (UpdateCheck.LatestTag ?? "-") + L.T("）"), _dimLabel);
             }
 
             GUILayout.Space(10f);

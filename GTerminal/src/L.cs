@@ -147,6 +147,16 @@ namespace GTerminal
             { "先输入或选一个命令", "Type or pick a command" },
             { "已执行: ", "Executed: " },
 
+            // 版本 / 更新检查
+            { "版本", "Version" },
+            { "当前 ", "Current " },
+            { " · 尚未检查更新", " · not checked yet" },
+            { " · 已是最新（远端 ", " · up to date (remote " },
+            { " · 检查失败（", " · check failed (" },
+            { " · 有新版本 ", " · update available " },
+            { "（点击打开）", " (click to open)" },
+            { "）", ")" },
+
             // 导出文件头
             { "# GTerminal 输出导出 ", "# GTerminal output export " },
             { "# 界面过滤: ", "# filter: " },

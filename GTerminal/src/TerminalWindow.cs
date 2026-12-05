@@ -256,6 +256,19 @@ namespace GTerminal
             }
 
             ModSupport.Detect();     // 此时所有插件都已加载完，重新判定一次
+            L.ApplyFromConfig();     // 游戏语言可能被切换过
+
+            // 命令表自检 + 更新检查（都是静默的，失败不影响使用）
+            try
+            {
+                CommandAudit.Check(ConsoleScript.Commands);
+                if (!string.IsNullOrEmpty(CommandAudit.Message)) SetStatus(CommandAudit.Message);
+            }
+            catch (Exception e)
+            {
+                GTerminalPlugin.Log.LogWarning("命令表自检异常: " + e.Message);
+            }
+            UpdateCheck.EnsureStarted(GTerminalPlugin.Instance);
             RefreshCommands(true);
             RebuildLog(true);
 
@@ -375,7 +388,7 @@ namespace GTerminal
                 RebuildLog(false);
 
                 var oldRect = _rect;
-                _rect = GUI.Window(WindowId, _rect, DrawContents, " 图形终端 GTerminal v0.3", _skin.window);
+                _rect = GUI.Window(WindowId, _rect, DrawContents, L.T(" 图形终端 GTerminal v0.4.1"), _skin.window);
                 if (_rect != oldRect)
                 {
                     _rect.width = Mathf.Max(640f, _rect.width);
@@ -498,9 +511,9 @@ namespace GTerminal
 
             if (GUILayout.Button(HistoryStore.IsFavorite(_input) ? "★" : "☆", _skin.button, GUILayout.Width(_rowH)))
                 HistoryStore.ToggleFavorite(_input);
-            if (GUILayout.Button("执行", _skin.button, GUILayout.Width(_fs * 4f)))
+            if (GUILayout.Button(L.T("执行"), _skin.button, GUILayout.Width(_fs * 4f)))
                 ExecuteInput();
-            if (GTerminalPlugin.ShowVanillaButton.Value && GUILayout.Button("原版", _skin.button, GUILayout.Width(_fs * 3.4f)))
+            if (GTerminalPlugin.ShowVanillaButton.Value && GUILayout.Button(L.T("原版"), _skin.button, GUILayout.Width(_fs * 3.4f)))
                 GTerminalPlugin.Instance.ToggleVanillaConsole();
             if (GUILayout.Button("×", _skin.button, GUILayout.Width(_rowH)))
                 Close();
@@ -516,21 +529,21 @@ namespace GTerminal
 
             GUILayout.BeginVertical(_skin.box, GUILayout.Width(_listWidth), GUILayout.Height(midH));
             GUILayout.BeginHorizontal(GUILayout.Height(_fs + 8f));
-            DrawModeButton("命令", ListMode.Commands);
-            DrawModeButton("历史", ListMode.History);
-            DrawModeButton("收藏", ListMode.Favorites);
+            DrawModeButton(L.T("命令"), ListMode.Commands);
+            DrawModeButton(L.T("历史"), ListMode.History);
+            DrawModeButton(L.T("收藏"), ListMode.Favorites);
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("设置", _smallButton, GUILayout.Width(_fs * 3.4f))) OpenSettings();
+            if (GUILayout.Button(L.T("设置"), _smallButton, GUILayout.Width(_fs * 3.4f))) OpenSettings();
             GUILayout.EndHorizontal();
             if (_listMode == ListMode.Commands) DrawSourceFilterBar();
             else
             {
                 GUILayout.BeginHorizontal(GUILayout.Height(_fs + 4f));
                 GUILayout.Label(_listMode == ListMode.History
-                    ? ("历史 " + HistoryStore.History.Count + " 条")
-                    : ("收藏 " + HistoryStore.Favorites.Count + " 条"), _dimLabel);
+                    ? (L.T("历史 ") + HistoryStore.History.Count + L.T(" 条"))
+                    : (L.T("收藏 ") + HistoryStore.Favorites.Count + L.T(" 条")), _dimLabel);
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("清空", _smallButton, GUILayout.Width(_fs * 3.2f)))
+                if (GUILayout.Button(L.T("清空"), _smallButton, GUILayout.Width(_fs * 3.2f)))
                 {
                     if (_listMode == ListMode.History) HistoryStore.History.Clear();
                     else HistoryStore.Favorites.Clear();
@@ -541,8 +554,8 @@ namespace GTerminal
             GUILayout.Space(2f);
             _listScroll = GUILayout.BeginScrollView(_listScroll, false, true);
             if (_listMode == ListMode.Commands) DrawCommandList();
-            else if (_listMode == ListMode.History) DrawLineList(HistoryStore.History, "还没有历史记录。执行过的命令会出现在这里。");
-            else DrawLineList(HistoryStore.Favorites, "还没有收藏。点输入行右边的 ☆ 把当前命令收藏起来。");
+            else if (_listMode == ListMode.History) DrawLineList(HistoryStore.History, L.T("还没有历史记录。执行过的命令会出现在这里。"));
+            else DrawLineList(HistoryStore.Favorites, L.T("还没有收藏。点输入行右边的 ☆ 把当前命令收藏起来。"));
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
 
@@ -553,23 +566,23 @@ namespace GTerminal
             _detailScroll = GUILayout.BeginScrollView(_detailScroll, false, true);
             if (_selected == null)
             {
-                GUILayout.Label("在左边的列表里选一个命令。", _dimLabel);
+                GUILayout.Label(L.T("在左边的列表里选一个命令。"), _dimLabel);
             }
             else
             {
                 GUILayout.Label(_selected.name, _titleLabel);
-                GUILayout.Label("来源：" + SourceDisplay(CommandSources.Of(_selected.name))
-                    + (_selected.custom ? "（mod 注册）" : string.Empty), _dimLabel);
-                GUILayout.Label("用法：" + _selected.GetShortDescription(false), _usageLabel);
+                GUILayout.Label(L.T("来源：") + SourceDisplay(CommandSources.Of(_selected.name))
+                    + (_selected.custom ? L.T("（mod 注册）") : string.Empty), _dimLabel);
+                GUILayout.Label(L.T("用法：") + _selected.GetShortDescription(false), _usageLabel);
                 GUILayout.Space(4f);
                 DrawArgForm(_selected);
                 GUILayout.Space(4f);
-                GUILayout.Label("说明", _sectionLabel);
+                GUILayout.Label(L.T("说明"), _sectionLabel);
                 string rawDesc = StripTags(_selected.description);
-                string zhDesc = Tr.Get(rawDesc);
-                GUILayout.Label(string.IsNullOrEmpty(rawDesc) ? "（没有说明）" : zhDesc, _wrapLabel);
-                if (!string.IsNullOrEmpty(rawDesc) && zhDesc != rawDesc)
-                    GUILayout.Label("原文：" + rawDesc, _dimLabel);
+                string zhDesc = L.D(rawDesc);
+                GUILayout.Label(string.IsNullOrEmpty(rawDesc) ? L.T("（没有说明）") : zhDesc, _wrapLabel);
+                if (!L.En && !string.IsNullOrEmpty(rawDesc) && zhDesc != rawDesc)
+                    GUILayout.Label(L.T("原文：") + rawDesc, _dimLabel);
             }
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
@@ -582,13 +595,13 @@ namespace GTerminal
             // 日志
             GUILayout.BeginVertical(_skin.box, GUILayout.Height(_logHeight));
             GUILayout.BeginHorizontal(GUILayout.Height(_fs + 6f));
-            GUILayout.Label("输出", _sectionLabel, GUILayout.Width(_fs * 2.2f));
-            if (GUILayout.Button("全部", _logErrorsOnly ? _boolOff : _boolOn, GUILayout.Width(_fs * 2.8f)))
+            GUILayout.Label(L.T("输出"), _sectionLabel, GUILayout.Width(_fs * 2.2f));
+            if (GUILayout.Button(L.T("全部"), _logErrorsOnly ? _boolOff : _boolOn, GUILayout.Width(_fs * 2.8f)))
             {
                 _logErrorsOnly = false;
                 RebuildLog(true);
             }
-            if (GUILayout.Button("错误", _logErrorsOnly ? _boolOn : _boolOff, GUILayout.Width(_fs * 2.8f)))
+            if (GUILayout.Button(L.T("错误"), _logErrorsOnly ? _boolOn : _boolOff, GUILayout.Width(_fs * 2.8f)))
             {
                 _logErrorsOnly = true;
                 RebuildLog(true);
@@ -601,14 +614,14 @@ namespace GTerminal
                 RebuildLog(true);
                 _logFollow = true;
             }
-            if (GUILayout.Button("复制", _smallButton, GUILayout.Width(_fs * 3.2f)))
+            if (GUILayout.Button(L.T("复制"), _smallButton, GUILayout.Width(_fs * 3.2f)))
             {
                 GUIUtility.systemCopyBuffer = _logText ?? string.Empty;
-                SetStatus("输出已复制到剪贴板");
+                SetStatus(L.T("输出已复制到剪贴板"));
             }
-            if (GUILayout.Button("清空", _smallButton, GUILayout.Width(_fs * 3.2f))) ClearLog();
-            if (GUILayout.Button("导出", _smallButton, GUILayout.Width(_fs * 3.2f))) ExportLog();
-            if (GUILayout.Button("↓最新", _smallButton, GUILayout.Width(_fs * 4f))) _logFollow = true;
+            if (GUILayout.Button(L.T("清空"), _smallButton, GUILayout.Width(_fs * 3.2f))) ClearLog();
+            if (GUILayout.Button(L.T("导出"), _smallButton, GUILayout.Width(_fs * 3.2f))) ExportLog();
+            if (GUILayout.Button(L.T("↓最新"), _smallButton, GUILayout.Width(_fs * 4f))) _logFollow = true;
             GUILayout.FlexibleSpace();
             if (!string.IsNullOrEmpty(_status) && Time.realtimeSinceStartup < _statusUntil)
                 GUILayout.Label(_status, _dimLabel);
@@ -635,11 +648,11 @@ namespace GTerminal
             var args = cmd.argDescription;
             if (args == null || args.Length == 0)
             {
-                GUILayout.Label("这个命令不需要参数。", _dimLabel);
+                GUILayout.Label(L.T("这个命令不需要参数。"), _dimLabel);
                 return;
             }
 
-            GUILayout.Label("参数", _sectionLabel);
+            GUILayout.Label(L.T("参数"), _sectionLabel);
             for (int i = 0; i < args.Length; i++)
             {
                 string argName = args[i].Item1;
@@ -651,9 +664,9 @@ namespace GTerminal
 
         private static string SourceDisplay(string key)
         {
-            if (key == CommandSources.Mp) return "联机";
+            if (key == CommandSources.Mp) return L.T("联机");
             if (key == CommandSources.CoreLib) return "CUCoreLib";
-            return "本体";
+            return L.T("本体");
         }
 
         private string BuildCaption(Command cmd)
@@ -666,7 +679,7 @@ namespace GTerminal
                 for (int i = 0; i < args.Length; i++)
                     sb.Append(" [").Append(Highlight(args[i].Item1, q)).Append(']');
 
-            string extra = Tr.Get(StripTags(cmd.description));
+            string extra = L.D(StripTags(cmd.description));
             if (!string.IsNullOrEmpty(extra))
             {
                 // 不用外层灰色包住高亮，避免 IMGUI 富文本嵌套 color 标签表现异常
@@ -726,7 +739,7 @@ namespace GTerminal
 
             SelectSilent(_filtered[idx]);
             _userPickedSelection = true;
-            SetStatus("选中: " + _filtered[idx].name + "（回车执行）");
+            SetStatus(L.T("选中: ") + _filtered[idx].name + L.T("（回车执行）"));
 
             // 粗略把选中项滚进视野
             float rowH = _fs + 11f;
@@ -780,7 +793,7 @@ namespace GTerminal
                 return;
             }
 
-            SetStatus(line.Length == 0 ? "先输入命令" : "没有匹配的命令: " + QueryToken(line));
+            SetStatus(line.Length == 0 ? L.T("先输入命令") : L.T("没有匹配的命令: ") + QueryToken(line));
         }
 
         /// <summary>按表单内容拼出命令行，但不写回输入框。</summary>
@@ -810,12 +823,12 @@ namespace GTerminal
             var cs = ConsoleScript.instance;
             if (cs == null)
             {
-                SetStatus("游戏控制台还没实例化");
+                SetStatus(L.T("游戏控制台还没实例化"));
                 return;
             }
             if (line.Length == 0)
             {
-                SetStatus("先输入或选一个命令");
+                SetStatus(L.T("先输入或选一个命令"));
                 return;
             }
 
@@ -824,7 +837,7 @@ namespace GTerminal
                 cs.active = true;
                 cs.ExecuteCommand(line);
                 HistoryStore.AddHistory(line);
-                SetStatus("已执行: " + line);
+                SetStatus(L.T("已执行: ") + line);
                 _focusInputFrames = 2;
                 RebuildLog(true);
             }
@@ -940,6 +953,8 @@ namespace GTerminal
 
         private static bool IsDevCommand(Command cmd)
         {
+            if (!string.IsNullOrEmpty(cmd.description)
+                && cmd.description.StartsWith("MP dev", StringComparison.OrdinalIgnoreCase)) return true;
             string zh = Tr.Get(cmd.description);
             return zh != null && zh.IndexOf("开发用", StringComparison.Ordinal) >= 0;
         }
@@ -960,8 +975,8 @@ namespace GTerminal
             try
             {
                 var sb = new StringBuilder();
-                sb.AppendLine("# GTerminal 输出导出 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-                sb.AppendLine("# 界面过滤: " + (_logErrorsOnly ? "仅错误" : "全部") + " / 关键词: " + (_logQuery ?? ""));
+                sb.AppendLine(L.T("# GTerminal 输出导出 ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                sb.AppendLine(L.T("# 界面过滤: ") + (_logErrorsOnly ? L.T("仅错误") : L.T("全部")) + L.T(" / 关键词: ") + (_logQuery ?? ""));
                 sb.AppendLine();
                 for (int i = 0; i < _ownLog.Count; i++) sb.AppendLine(_ownLog[i]);
                 var cs = ConsoleScript.instance;
@@ -971,11 +986,11 @@ namespace GTerminal
                 string name = "gterminal_log_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt";
                 string path = System.IO.Path.Combine(BepInEx.Paths.ConfigPath, name);
                 System.IO.File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
-                SetStatus("已导出: " + name);
+                SetStatus(L.T("已导出: ") + name);
             }
             catch (Exception e)
             {
-                SetStatus("导出失败: " + e.Message);
+                SetStatus(L.T("导出失败: ") + e.Message);
             }
         }
 
@@ -992,7 +1007,7 @@ namespace GTerminal
                 GTerminalPlugin.Log.LogWarning("清空日志失败: " + e.Message);
             }
             RebuildLog(true);
-            SetStatus("输出已清空");
+            SetStatus(L.T("输出已清空"));
         }
 
         private void RebuildLog(bool force)
@@ -1031,7 +1046,7 @@ namespace GTerminal
             _logText = sb.ToString();
 
             if (!string.IsNullOrEmpty(q) || _logErrorsOnly)
-                _logText += Environment.NewLine + "（已过滤，显示 " + shown + " 行）";
+                _logText += Environment.NewLine + L.T("（已过滤，显示 ") + shown + L.T(" 行）");
         }
 
         private bool PassLogFilter(string line, string q)

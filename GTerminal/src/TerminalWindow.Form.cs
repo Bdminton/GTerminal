@@ -45,15 +45,15 @@ namespace GTerminal
         private void DrawSourceFilterBar()
         {
             GUILayout.BeginHorizontal(GUILayout.Height(_fs + 6f));
-            SourceChip("全部", "all");
-            SourceChip("本体", CommandSources.Game);
-            if (ModSupport.HasMp) SourceChip("联机", CommandSources.Mp);
+            SourceChip(L.T("全部"), "all");
+            SourceChip(L.T("本体"), CommandSources.Game);
+            if (ModSupport.HasMp) SourceChip(L.T("联机"), CommandSources.Mp);
             if (ModSupport.HasCoreLib) SourceChip("CL", CommandSources.CoreLib);
 
             GUILayout.Space(_fs * 0.6f);
             GUILayout.Label("|", _dimLabel, GUILayout.Width(_fs * 0.6f));
 
-            string devLabel = (_hideDev ? "[Y] " : "[N] ") + "隐藏开发";
+            string devLabel = (_hideDev ? "[Y] " : "[N] ") + L.T("隐藏开发");
             if (GUILayout.Button(devLabel, _hideDev ? _devOn : _devOff, GUILayout.Width(_fs * 6.6f)))
             {
                 _hideDev = !_hideDev;
@@ -78,7 +78,7 @@ namespace GTerminal
         {
             if (_filtered.Count == 0)
             {
-                GUILayout.Label(TotalCommands() == 0 ? "命令表还空着（进一次游戏场景会注册）。" : "没有匹配的命令。", _dimLabel);
+                GUILayout.Label(TotalCommands() == 0 ? L.T("命令表还空着（进一次游戏场景会注册）。") : L.T("没有匹配的命令。"), _dimLabel);
                 return;
             }
             for (int i = 0; i < _filtered.Count; i++)
@@ -185,19 +185,19 @@ namespace GTerminal
             var args = cmd.argDescription;
             if (args == null || args.Length == 0)
             {
-                GUILayout.Label("这个命令不需要参数，直接点「执行」。", _dimLabel);
+                GUILayout.Label(L.T("这个命令不需要参数，直接点「执行」。"), _dimLabel);
                 return;
             }
 
             if (_formCmdName != cmd.name || _argVals.Count != args.Length) ResetForm(cmd);
 
-            GUILayout.Label("参数", _sectionLabel);
+            GUILayout.Label(L.T("参数"), _sectionLabel);
 
 
             for (int i = 0; i < args.Length; i++)
             {
                 string shortDesc = args[i].Item1;
-                string longDesc = Tr.Get(args[i].Item2);
+                string longDesc = L.D(args[i].Item2);
                 if (!string.IsNullOrEmpty(longDesc))
                     GUILayout.Label(shortDesc + "  —  " + longDesc, _dimLabel);
 
@@ -259,8 +259,8 @@ namespace GTerminal
 
                         if (hasFill && !enumCells)
                         {
-                            if (GUILayout.Button("点击打开列表(" + fill.Count + ")", _smallButton, GUILayout.Width(_fs * 9.5f)))
-                                OpenPopup(cmd.name + " · 参数 " + (i + 1) + " · " + shortDesc, fill, i);
+                            if (GUILayout.Button(L.T("点击打开列表(") + fill.Count + ")", _smallButton, GUILayout.Width(_fs * 9.5f)))
+                                OpenPopup(cmd.name + L.T(" · 参数 ") + (i + 1) + " · " + shortDesc, fill, i);
                         }
                     }
                 }
@@ -301,9 +301,9 @@ namespace GTerminal
 
         private static string ValueLabel(string v)
         {
-            if (v == "cursor") return "鼠标";
-            if (v == "player") return "玩家";
-            if (v == "random") return "随机";
+            if (v == "cursor") return L.T("鼠标");
+            if (v == "player") return L.T("玩家");
+            if (v == "random") return L.T("随机");
             return v;
         }
 
@@ -372,6 +372,21 @@ namespace GTerminal
             _settingsOpen = false;
         }
 
+        private void SetLanguage(string v)
+        {
+            GTerminalPlugin.Language.Value = v;
+            GTerminalPlugin.Instance.SaveConfig();
+            L.ApplyFromConfig();
+            _displayCache.Clear();
+            RefreshCommands(true);
+        }
+
+        private void LanguageChip(string value, string label)
+        {
+            bool on = string.Equals(GTerminalPlugin.Language.Value, value, StringComparison.OrdinalIgnoreCase);
+            if (GUILayout.Button(label, on ? _boolOn : _boolOff, GUILayout.Width(_fs * 4.2f))) SetLanguage(value);
+        }
+
         private void ApplyFontSize(int delta)
         {
             int v = Mathf.Clamp(GTerminalPlugin.FontSize.Value + delta, 8, 30);
@@ -380,7 +395,7 @@ namespace GTerminal
             GTerminalPlugin.Instance.SaveConfig();
             _stylesReady = false;
             _skin = null;      // 下一帧按新字号重建皮肤
-            SetStatus("字号基准 = " + v);
+            SetStatus(L.T("字号基准 = ") + v);
         }
 
         private void DrawSettingsPanel(float pad)
@@ -397,39 +412,47 @@ namespace GTerminal
             GUILayout.BeginArea(new Rect(pad, _titleH, w, h));
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label("设置", _titleLabel);
+            GUILayout.Label(L.T("设置"), _titleLabel);
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("返回上一级 (Esc)", _smallButton, GUILayout.Width(_fs * 9f))) CloseSettings();
+            if (GUILayout.Button(L.T("返回上一级 (Esc)"), _smallButton, GUILayout.Width(_fs * 9f))) CloseSettings();
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6f);
 
-            GUILayout.Label("字号（1080p 基准，实际按屏幕高度放大）", _sectionLabel);
+            GUILayout.Label(L.T("字号（1080p 基准，实际按屏幕高度放大）"), _sectionLabel);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("-", _skin.button, GUILayout.Width(_fs * 2.4f))) ApplyFontSize(-1);
             GUILayout.Label(GTerminalPlugin.FontSize.Value.ToString(), _usageLabel, GUILayout.Width(_fs * 3f));
             if (GUILayout.Button("+", _skin.button, GUILayout.Width(_fs * 2.4f))) ApplyFontSize(1);
-            GUILayout.Label("当前实际字号: " + _fs + " px", _dimLabel);
+            GUILayout.Label(L.T("当前实际字号: ") + _fs + " px", _dimLabel);
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6f);
-            GUILayout.Label("字体名（改完点应用；需要系统里装了该字体）", _sectionLabel);
+            GUILayout.Label(L.T("字体名（改完点应用；需要系统里装了该字体）"), _sectionLabel);
             GUILayout.BeginHorizontal();
             _fontDraft = GUILayout.TextField(_fontDraft ?? string.Empty, _inputStyle, GUILayout.Height(_rowH - 4f));
-            if (GUILayout.Button("应用", _skin.button, GUILayout.Width(_fs * 3.6f)))
+            if (GUILayout.Button(L.T("应用"), _skin.button, GUILayout.Width(_fs * 3.6f)))
             {
                 GTerminalPlugin.FontName.Value = (_fontDraft ?? "").Trim();
                 GTerminalPlugin.Instance.SaveConfig();
                 _stylesReady = false;
                 _skin = null;
-                SetStatus("字体 = " + GTerminalPlugin.FontName.Value);
+                SetStatus(L.T("字体 = ") + GTerminalPlugin.FontName.Value);
             }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6f);
-            GUILayout.Label("界面", _sectionLabel);
+            GUILayout.Label(L.T("界面"), _sectionLabel);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("显示「原版」按钮", _dimLabel);
+            GUILayout.Label(L.T("语言"), _sectionLabel);
+            GUILayout.BeginHorizontal();
+            LanguageChip("auto", L.T("自动"));
+            LanguageChip("zh", "中文");
+            LanguageChip("en", "English");
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(4f);
+            GUILayout.Label(L.T("显示「原版」按钮"), _dimLabel);
             bool show = GTerminalPlugin.ShowVanillaButton.Value;
             if (GUILayout.Button("Y", show ? _boolOn : _boolOff, GUILayout.Width(_fs * 3f)))
             {
@@ -444,17 +467,27 @@ namespace GTerminal
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6f);
-            if (GUILayout.Button("恢复默认窗口大小 (" + GTerminalPlugin.DefaultRect + ")", _skin.button))
+            if (GUILayout.Button(L.T("恢复默认窗口大小 (") + GTerminalPlugin.DefaultRect + ")", _skin.button))
             {
                 _scale = 1f;
                 RefreshScale();
                 _rect = new Rect(160f, 70f, 800f, 515f);
                 ApplyScaleToRect();
-                SetStatus("窗口已恢复默认大小");
+                SetStatus(L.T("窗口已恢复默认大小"));
+            }
+
+            if (UpdateCheck.NewerAvailable)
+            {
+                GUILayout.Space(6f);
+                if (GUILayout.Button("有新版本 " + UpdateCheck.LatestTag + "（点击打开）", _devOn))
+                {
+                    try { Application.OpenURL(UpdateCheck.LatestUrl); }
+                    catch (Exception e) { GTerminalPlugin.Log.LogWarning("打开链接失败: " + e.Message); }
+                }
             }
 
             GUILayout.Space(10f);
-            GUILayout.Label("配置文件: " + System.IO.Path.Combine(BepInEx.Paths.ConfigPath, "casualtiesunknown.gterminal.cfg"), _dimLabel);
+            GUILayout.Label(L.T("配置文件: ") + System.IO.Path.Combine(BepInEx.Paths.ConfigPath, "casualtiesunknown.gterminal.cfg"), _dimLabel);
 
             GUILayout.EndArea();
         }
@@ -502,7 +535,7 @@ namespace GTerminal
             GUILayout.BeginHorizontal();
             GUILayout.Label(_popupTitle, _titleLabel);
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("返回上一级 (Esc)", _smallButton, GUILayout.Width(_fs * 9f))) ClosePopup();
+            if (GUILayout.Button(L.T("返回上一级 (Esc)"), _smallButton, GUILayout.Width(_fs * 9f))) ClosePopup();
             GUILayout.EndHorizontal();
 
             GUI.SetNextControlName("gt_popup_search");
@@ -544,8 +577,8 @@ namespace GTerminal
             }
             GUILayout.EndScrollView();
 
-            GUILayout.Label("匹配 " + matched + " / " + _popupValues.Count + " 项"
-                + (matched > 400 ? "（只画前 400 项，输入关键字缩小范围）" : " · 滚轮或拖右侧滚动条翻页"), _dimLabel);
+            GUILayout.Label(L.T("匹配 ") + matched + " / " + _popupValues.Count + L.T(" 项")
+                + (matched > 400 ? L.T("（只画前 400 项，输入关键字缩小范围）") : L.T(" · 滚轮或拖右侧滚动条翻页")), _dimLabel);
 
             GUILayout.EndArea();
 

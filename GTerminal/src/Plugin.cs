@@ -18,7 +18,7 @@ namespace GTerminal
     {
         public const string Guid = "casualtiesunknown.gterminal";
         public const string Name = "图形终端 GTerminal";
-        public const string Version = "0.3.0";
+        public const string Version = "0.4.1";
 
         internal static GTerminalPlugin Instance;
         internal static TerminalWindow Window;
@@ -34,6 +34,8 @@ namespace GTerminal
         internal static ConfigEntry<bool> ShowVanillaButton;
         internal static ConfigEntry<float> ListWidthCfg;
         internal static ConfigEntry<float> LogHeightCfg;
+        internal static ConfigEntry<string> Language;
+        internal static ConfigEntry<string> UpdateRepo;
 
         private void Awake()
         {
@@ -54,6 +56,10 @@ namespace GTerminal
                 "左侧命令列表宽度（1080p 虚拟像素，0 = 自动按字号计算）。拖动分隔条会自动写入。");
             LogHeightCfg = Config.Bind("Layout", "LogHeight", 0f,
                 "底部输出区高度（1080p 虚拟像素，0 = 自动）。拖动分隔条会自动写入。");
+            UpdateRepo = Config.Bind("General", "UpdateRepo", UpdateCheck.BuiltinRepo,
+                "自动更新检查用的 GitHub 仓库（形如 用户名/仓库名）。留空=用内置默认仓库；填 none 可关闭检查。");
+            Language = Config.Bind("General", "Language", "auto",
+                "界面语言：auto（跟随游戏）/ zh（中文）/ en（English）。");
             ShowVanillaButton = Config.Bind("General", "ShowVanillaButton", true,
                 "是否在窗口里显示“原版控制台”按钮。");
 
@@ -69,6 +75,7 @@ namespace GTerminal
                 Log.LogInfo("布局配置已升级到 v3（分辨率自适应）：字号基准=" + FontSize.Value + "，窗口=" + WindowRectCfg.Value);
             }
 
+            L.ApplyFromConfig();
             ModSupport.Detect();
 
             Window = new TerminalWindow();

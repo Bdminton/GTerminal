@@ -70,7 +70,8 @@ $gameRefs = @(
     "UnityEngine.UI.dll",
     "UnityEngine.TextRenderingModule.dll",
     "UnityEngine.TextCoreTextEngineModule.dll",
-    "Unity.TextMeshPro.dll"
+    "Unity.TextMeshPro.dll",
+    "UnityEngine.UnityWebRequestModule.dll"
 )
 
 $cscArgs = @(

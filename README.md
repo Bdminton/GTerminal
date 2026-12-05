@@ -1,12 +1,21 @@
 # GTerminal — Casualties Unknown 图形化终端
-
+这是全程 Vibe coding的产物！不喜欢使用 Vibe coding产物的人请忽略此仓库！
 > English: [README.en.md](README.en.md)
-# 这是全程 Vibe coding的产物！不喜欢使用 Vibe coding产物的人请慎重！
+
 
 把游戏本体的开发者控制台（`ConsoleScript`）做成一个**图形窗口**：命令列表、中文说明、参数表单、历史收藏。
 
-> A graphical front-end for the in-game developer console of *Casualties: Unknown*.
-> Requires **BepInEx 5.4.x (Mono)**. No game files are redistributed.
+---
+
+## 如何安装
+1.首先你得有游戏本体
+2.然后在Github上找到BepInEx的文档，下载合适自己电脑的版本
+（一般来讲都是下载带有"Win"/"Windows"/"x64"等字样的最新的版本）
+3.把下载好的BepInEx放到你的游戏文件夹里面
+（比若说你的steam安装在D盘，那游戏目录一般就是D:\Program Files (x86)\Steam\steamapps\common\Casualties Unknown，就是和那个CasualtiesUnknown.exe在同一个文件夹下面）
+4.下载我的最新的GTerminal文件夹
+5.然后把里面的GTerminal文件夹放到 *\BepInEx\plugins 下面
+6.然后就安装好啦，享受游戏吧~
 
 ---
 

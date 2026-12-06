@@ -14,7 +14,7 @@
 （一般来讲都是下载带有"Win"/"Windows"/"x64"等字样的最新的版本）
 
 > 要是不放心的话就下载下面链接里面的 BepInEx 5.4.23.6 或 BepInEx 5.4.23.5
-> (这2个版本明确没有问题了)
+> (这个mod是在这2个版本的基础上写的)
 > https://github.com/BepInEx/BepInEx/releases
 
 3.把下载好的BepInEx放到你的游戏文件夹里面

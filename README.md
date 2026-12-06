@@ -55,7 +55,6 @@ Optional (auto-detected and tagged in the list):
 
 ## Usage
 
-See [USAGE.md](USAGE.md) (Chinese) — quick reference:
 
 | Action | Result |
 |---|---|

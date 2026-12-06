@@ -1,5 +1,6 @@
 # GTerminal — a graphical console for Casualties: Unknown
 this is a competitively product of AI,if u don't like AI's product pls ignore this repo
+> 中文: [README.zh.md](README.zh.md)
 
 Replaces the game's built-in developer console (the strip you open with `~`) with a proper window:
 searchable command list, bilingual descriptions, an argument form, history, favorites and log export.
